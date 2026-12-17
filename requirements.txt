@@ -1,0 +1,6 @@
+# The solution itself needs NO packages (pure Python).
+# Only for verify.py (verification) and tools/make_sample.py:
+numpy
+matplotlib
+# Only to build the .exe:
+pyinstaller

@@ -1,0 +1,8 @@
+__pycache__/
+build/
+dist/
+*.spec
+samples/stego_output.wav
+verify_plots.png
+**/__pycache__/
+*.pyc
