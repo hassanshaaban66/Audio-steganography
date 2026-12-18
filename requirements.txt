@@ -4,3 +4,4 @@ numpy
 matplotlib
 # Only to build the .exe:
 pyinstaller
+scipy

@@ -59,3 +59,54 @@ The demo runs five steps:
 
 ## Build the Windows .exe
 On Windows with Python installed, run `build_exe.bat`. It creates `dist\DSSS_Stego.exe` and copies `samples\` next to it. Test the exe on a clean PC before you submit.
+
+---
+
+# Final Project: Robust Version
+
+The final requirements are SNR > 35 dB, BER < 1 % after **MP3 128 kbps** and after a **15 kHz low-pass**, a payload of up to **128 bytes**, blind extraction, and a quality and robustness report. They are met by the files below. These files build on the Milestone 1 blocks: they reuse the PN generator, correlation, CRC and UTF-8 and add to them.
+
+## Results (`samples/song_100s.wav`, 128-byte message)
+
+| Requirement | Target | Result |
+|---|---|---|
+| SNR (original vs stego) | > 35 dB | **41.2 dB** |
+| BER after low-pass 15 kHz | < 1 % | **0 %**, message recovered |
+| BER after MP3 128 kbps | < 1 % | **0 %**, message recovered |
+| Blind extraction | stego + key only | yes |
+
+## Run
+
+| What | How |
+|---|---|
+| GUI | Double-click `DSSS_Stego_Final.exe` (or run `python final_app.py`) |
+| Full demo | `DSSS_Stego_Final.exe demo` |
+| Quality + robustness report | `DSSS_Stego_Final.exe report song.wav --key mykey --message "Hello"` |
+| Embed / extract | `final_app.py embed ...` and `final_app.py extract ...` (same options as Milestone 1) |
+| Verification | `python verify_final.py --plot` (needs numpy, scipy and matplotlib) |
+
+The MP3 test uses the external **ffmpeg** program to compress and decompress the file. Put `ffmpeg.exe` next to the program, or give its path with `--ffmpeg` or in the GUI.
+
+## What was added for the final requirements
+
+1. **Improved Spread Spectrum (ISS)**, in `stego/robust.py`. The encoder also removes the part of the song that correlates with the code: `stego = music + (α·b − p)·u`. The decoder then sees almost no interference from the music, so the hidden signal can stay more than 35 dB below it.
+2. **Chip shaping**: every chip lasts 3 samples, and the decoder pre-filter is `y[n] = x[n] − x[n−2]`. Both keep the hidden energy away from the band that MP3 and the low-pass filter remove.
+3. **Error correction** (`stego/ecc.py`):
+   - the body uses Hamming(7,4) plus an interleaver
+   - the length header uses Hamming(7,4) and is repeated 3 times
+4. **Robust sync**: a stronger preamble. The top cross-correlation peaks are each checked with the CRC.
+5. **Attacks and report**: a Butterworth low-pass filter written from scratch (`stego/filters.py`, using `stego/trig.py`) and MP3 via ffmpeg (`stego/attacks.py`).
+
+## New files (all pure Python, no library functions)
+
+| File | Content |
+|---|---|
+| `stego/robust.py` | ISS embedding, blind extraction, SNR |
+| `stego/ecc.py` | Hamming(7,4), interleaver, 3× repetition |
+| `stego/filters.py` | pre-filter, peak search, Butterworth low-pass (bilinear transform), IIR biquads |
+| `stego/trig.py` | π (Machin's formula), sin/cos (Taylor series), tan |
+| `stego/attacks.py` | the 15 kHz low-pass and MP3 128 kbps attacks used by the report |
+| `final_app.py` | final GUI and command line (embed, extract, report, demo) |
+| `verify_final.py` | checks against `scipy`, `numpy` and `math` (verification only) |
+| `tools/make_final_sample.py` | generates `samples/song_100s.wav` |
+| `build_final_exe.bat` | builds `dist\DSSS_Stego_Final` (copies `ffmpeg.exe` if present) |

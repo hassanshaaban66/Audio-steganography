@@ -1,0 +1,8 @@
+__pycache__/
+build/
+dist/
+*.spec
+samples/stego_*.wav
+verify_plots.png
+verify_final_plots.png
+ffmpeg.exe
